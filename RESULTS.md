@@ -199,7 +199,7 @@ statement about these releases (v0.2.0 / v0.2.1) on the day of testing, not abou
 |---|---|---|---|---|---|---|---|
 | **breeze25 / novad_nocond** (GPU, for reference) | 3.0 (GPU) | 16.7 | 2 s | 11 / 3 | 35 | 854 | 0 (already Traditional) |
 | qwen3-asr-1.7b:q8 | **82** | **2.0** | **30 s** | 4 / 0 | 29 | 1166 | 28.6% |
-| funasr-nano:q8 | **20** | **2.3** | **28 s** | 2 / 2 | 16 | 992 | 27.9% |
+| funasr-nano:q8 | **12** | **2.3** | **28 s** | 2 / 2 | 16 | 992 | 27.9% |
 
 What the clip shows, beyond the speed:
 
@@ -215,7 +215,7 @@ What the clip shows, beyond the speed:
 
 Verdict for this corpus: **keep breeze25.** On this hardware and these releases neither model
 can be a GPU replacement. Fun-ASR-Nano behind the OpenAI-compatible endpoint is the only
-plausible role (a CPU fallback), and even that is 20 min per audio hour with 30-second blocks.
+plausible role (a CPU fallback), and even that is 12 min per audio hour (still over the 10-minute line) with 30-second blocks.
 Worth re-running if a later release activates the Windows CUDA pack.
 
 ## Limits of these results
