@@ -178,6 +178,46 @@ Cost: **1.29x decode time**.
 **"breeze26 cannot do timestamps" would have been a wrong conclusion**, and it was ours for
 two days. The default decode config was the defect, not the model.
 
+## Challenger: OpenASR (Qwen3-ASR-1.7B, Fun-ASR-Nano) — stopped early (2026-12-14)
+
+[OpenASR](https://github.com/QuintinShaw/openasr) is a local ggml runtime with an
+OpenAI-compatible `/v1/audio/transcriptions` server. It has no Breeze model, so the question
+was whether `qwen3-asr-1.7b:q8` or `funasr-nano:q8` could replace `breeze25 / novad_nocond`.
+The trial had a pre-agreed stop rule: **stop if only CPU is available and speed is worse than
+10 min per audio hour.** It fired, so the full 15-clip matrix was **not** run.
+
+**Why CPU only.** On Windows the GPU backends ship as separate signed packs. In the signed
+catalog both the CUDA (`sm_86`) and the Vulkan pack are marked `published-inert`, and the
+official install command refuses to activate them (`qualification_required`). The v0.2.1
+Windows host found no compatible GPU pack at all. The default v0.2.1 `windows-x86_64.zip`
+also failed its own DLL integrity check, so the `-neutral` zip had to be used. Treat this as a
+statement about these releases (v0.2.0 / v0.2.1) on the day of testing, not about the models.
+
+**One clip (C1a, 8 min, case discussion), CPU, n=1 — direction only, not a benchmark:**
+
+| model | CPU min / audio hr | segs/min | median gap | capture / garbage | English tokens | Han chars | simplified chars converted by `s2twp` |
+|---|---|---|---|---|---|---|---|
+| **breeze25 / novad_nocond** (GPU, for reference) | 3.0 (GPU) | 16.7 | 2 s | 11 / 3 | 35 | 854 | 0 (already Traditional) |
+| qwen3-asr-1.7b:q8 | **82** | **2.0** | **30 s** | 4 / 0 | 29 | 1166 | 28.6% |
+| funasr-nano:q8 | **20** | **2.3** | **28 s** | 2 / 2 | 16 | 992 | 27.9% |
+
+What the clip shows, beyond the speed:
+
+- **Both emit ~30-second blocks** — the same failure pattern as breeze26 with default decoding.
+  They would need OpenASR's forced-aligner pass (`--word-timestamps=aligned`, extra cost) to
+  pass the granularity gate. Not tested, because the speed gate had already failed.
+- **Transliteration again.** Where breeze25 writes `interlamina`, both write Han characters
+  (Qwen 英特拉米拉, Fun-ASR 因特拉米亞). Qwen kept `facet` and `joint capsule`; Fun-ASR wrote
+  `facet` as 法線 and `joint capsule` as `JOIN CAPTURE`.
+- **Output is Simplified Chinese**; about 28% of Han characters change under OpenCC `s2twp`.
+- **The API works.** The OpenAI Python SDK against `openasr serve` (loopback, CPU) returned
+  `verbose_json` with `segments` and `words` for a 20-second clip in 5.2 s.
+
+Verdict for this corpus: **keep breeze25.** On this hardware and these releases neither model
+can be a GPU replacement. Fun-ASR-Nano behind the OpenAI-compatible endpoint is the only
+plausible role (a CPU fallback), and even that is 20 min per audio hour with 30-second blocks.
+Worth re-running if a later release activates the Windows CUDA pack.
+
 ## Limits of these results
 
 - **No Taigi audio was tested.** Zero Taigi clips exist in this corpus. Breeze-ASR-26's

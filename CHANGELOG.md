@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.3] - 2026-12-14
+
+Results: OpenASR challenger trial, stopped early.
+
+### Added
+- RESULTS: new section on OpenASR (`qwen3-asr-1.7b:q8`, `funasr-nano:q8`). On Windows its GPU
+  packs could not be activated (`published-inert` in the signed catalog), and CPU speed
+  (82 and 20 min per audio hour on one 8-minute clip) tripped the pre-agreed stop rule, so the
+  full matrix was not run. On that clip both models emit ~30 s blocks, transliterate
+  `interlamina` into Han characters, and output Simplified Chinese. The OpenAI-compatible
+  `/v1/audio/transcriptions` endpoint works. breeze25 stays. No code change.
+
 ## [0.2.2] - 2026-11-14
 
 Docs: README quality pass.
