@@ -388,7 +388,7 @@ digit; CER = total character errors ÷ total reference characters (3,500), error
 - **English inside the sentences.** Only 15 of the 100 reference sentences contain Latin
   letters (732 of the 3,500 characters). On those, CER is about 20–23% for *every* system
   (Breeze 20.5%, 2B 20.8%, Nano 23.1%); on the other 85 sentences it is Breeze 5.7%, 2B 2.3%,
-  Nano 4.1%. So 2B's FLEURS lead is on plain Mandarin, not on English.
+  Nano 4.0%. So 2B's FLEURS lead is on plain Mandarin, not on English.
 
 **Why the two tests can point opposite ways.** FLEURS is read news: almost all Mandarin,
 scored per character against a Simplified human reference, so a model that is simply more

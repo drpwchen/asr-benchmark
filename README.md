@@ -139,7 +139,7 @@ python -m unittest discover -s tests              # 單元測試
 | FLEURS 中文 100 句 CER | 8.80%（308／3,500 字） | **6.14%**（215／3,500 字） | 8.03%（281／3,500 字） |
 | 輸出字形 | 繁體 | 簡體（需再轉繁） | 簡體（需再轉繁） |
 
-- **兩種測試結論相反**：新聞朗讀幾乎是純中文，2B 錯字最少；中英夾雜的醫學錄音要看英文術語有沒有寫成英文原字，Breeze 抓得比較多。FLEURS 裡只有 15 句含英文，那 15 句三個模型的 CER 都約 20%。
+- **兩種測試結論相反**：新聞朗讀幾乎是純中文，2B 錯字最少；中英夾雜的醫學錄音要看英文術語有沒有寫成英文原字，Breeze 抓得比較多。FLEURS 裡只有 15 句含英文，那 15 句三個模型的 CER 約 20–23%。
 - **我的用途維持 Breeze-ASR-25**；若錄音以純中文為主、可接受另做簡轉繁，2B 的 FLEURS 結果比我的醫學錄音結果更有參考價值。
 - FLEURS 的做法（前 100 句、1,104.84 秒、3,500 字）與另一位測試者相同；他在 Apple MLX 版得到 Breeze 304、2B 218 個錯字，我這邊是 308、215。
 - 靜音、重切時間戳、速度與顯存、音譯抽查、逐段數字：見 [RESULTS.md](RESULTS.md)。
@@ -286,7 +286,7 @@ Same RTX 3070 Ti; Cohere in bf16, Breeze via faster-whisper fp16, language `zh`,
 | FLEURS Mandarin CER, first 100 sentences | 8.80% (308 / 3,500 chars) | **6.14%** (215 / 3,500) | 8.03% (281 / 3,500) |
 | Output script | Traditional | Simplified (convert) | Simplified (convert) |
 
-- **The two tests disagree.** Read news is almost pure Mandarin, where 2B makes the fewest character errors. Code-switched medical speech is judged on whether English terms are written in English, where Breeze captures more. Only 15 of the 100 FLEURS sentences contain English, and on those all three models score about 20% CER.
+- **The two tests disagree.** Read news is almost pure Mandarin, where 2B makes the fewest character errors. Code-switched medical speech is judged on whether English terms are written in English, where Breeze captures more. Only 15 of the 100 FLEURS sentences contain English, and on those all three models score about 20–23% CER.
 - **For my use Breeze-ASR-25 stays.** If your audio is mostly plain Mandarin and a Simplified-to-Traditional step is fine, 2B's FLEURS result is the more relevant one.
 - The FLEURS subset (first 100 sentences, 1,104.84 s, 3,500 reference characters) matches a peer's run; on Apple MLX builds they got 304 (Breeze) and 218 (2B) errors, I got 308 and 215.
 - Silence, re-cut timestamps, speed and VRAM, transliteration spot check, per-clip numbers: [RESULTS.md](RESULTS.md).
