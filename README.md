@@ -80,6 +80,16 @@ most-invented garbage per combo (this is where the hallucinations show):
   large-v3/novad            ['motibra', 'grutius', 'idioma', ...]
 ```
 
+**有人工校對的參考稿時**（例如公開資料集 FLEURS），另有一把算字元錯誤率（CER）的尺：`eval_cer.py`。每個系統一個 TSV，每行 `id<Tab>參考稿<Tab>辨識結果`，先轉簡體、去標點與空白、英文轉小寫再算：
+
+```bash
+pip install -r requirements-cer.txt
+python eval_cer.py system_a.tsv system_b.tsv      # 整體 CER、單句平均／中位數、逐句勝負
+python -m unittest discover -s tests              # 單元測試
+```
+
+我自己的 15 段醫學錄音沒有人工校對的正確稿，所以**算不出 CER**，也不拿任何模型的輸出當答案；這把尺只用在有人工參考稿的資料上。
+
 **需求與費用：** Python 3 與 `faster-whisper`（`pip install -r requirements.txt`）。`transcribe_variants.py` 的 `--device` 預設是 `cuda`，我是在 8GB NVIDIA 顯卡上跑；沒有 GPU 可傳 `--device cpu`，會慢很多。模型都是開源的，不需要 API key，沒有任何金錢成本，只有你自己的電費與時間。你要準備的是：一批你領域的文字語料（建字典用）、一批要測的音檔。
 
 > 🧋 省了你時間的話，[請我喝杯飲料](https://drpwchen.com/support/)。
@@ -91,6 +101,8 @@ most-invented garbage per combo (this is where the hallucinations show):
 - 它量的是「真實詞彙的型別數」與幻覺，不是術語正確率（見上面「誠實說明這把尺的限制」）。
 - 結果來自我自己的 15 段醫學演講與一張 8GB 顯卡，你的音檔、口音與硬體可能得到不同的排名；請用你自己的資料重跑。
 - 附的字典是復健科的，拿去測別的領域是不對的尺。
+- Cohere 那一組：「英文術語數」算的是合法英文詞，聽錯成另一個真的英文詞也算分；Breeze 的 GPU 速度只重量 2 段；2B 的顯存峰值是在桌面低佔用時量的（日常使用可能超過 8 GB，未實測）；音譯抽查只有 40 個，沒有逐個回放音檔。
+- FLEURS 只有 100 句朗讀、正規化是自訂的，不能直接和廠商公布的分數比；`eval_cer.py` 需要人工參考稿，我自己的醫學錄音沒有。
 
 ## 附的範例字典
 
@@ -113,6 +125,24 @@ most-invented garbage per combo (this is where the hallucinations show):
 | **Breeze-ASR-25 ＋ 設定調校** | **649** | 93.7% | **3.0 分鐘** |
 
 [Breeze-ASR-25](https://huggingface.co/MediaTek-Research/Breeze-ASR-25) 是聯發科針對**台灣華語與中英夾雜**微調的開源模型（Apache 2.0）。醫學演講正好是中英夾雜的重災區。
+
+### Cohere Transcribe 2：兩種測試，兩個相反的結論（2026-12-16）
+
+![手機直式結果圖：Breeze-ASR-25、Cohere Transcribe 2（2B）、Nano 在中英夾雜醫學錄音與 FLEURS 新聞朗讀兩種測試的比較表](docs/assets/cohere-transcribe-2.png)
+
+同一張 RTX 3070 Ti 上測 [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0)（2B）與 Nano（450M），Cohere 用 bf16、Breeze 用 faster-whisper fp16、語言 `zh`、貪婪解碼：
+
+| | Breeze-ASR-25 | Cohere 2B | Cohere Nano |
+|---|---|---|---|
+| 英文術語數（15 段，病例 9／演講 6） | **649**（225／424） | 550（165／385） | 494（138／356） |
+| 英文詞為真字比例 | 93.7% | 93.9% | 82.7% |
+| FLEURS 中文 100 句 CER | 8.80%（308／3,500 字） | **6.14%**（215／3,500 字） | 8.03%（281／3,500 字） |
+| 輸出字形 | 繁體 | 簡體（需再轉繁） | 簡體（需再轉繁） |
+
+- **兩種測試結論相反**：新聞朗讀幾乎是純中文，2B 錯字最少；中英夾雜的醫學錄音要看英文術語有沒有寫成英文原字，Breeze 抓得比較多。FLEURS 裡只有 15 句含英文，那 15 句三個模型的 CER 都約 20%。
+- **我的用途維持 Breeze-ASR-25**；若錄音以純中文為主、可接受另做簡轉繁，2B 的 FLEURS 結果比我的醫學錄音結果更有參考價值。
+- FLEURS 的做法（前 100 句、1,104.84 秒、3,500 字）與另一位測試者相同；他在 Apple MLX 版得到 Breeze 304、2B 218 個錯字，我這邊是 308、215。
+- 靜音、重切時間戳、速度與顯存、音譯抽查、逐段數字：見 [RESULTS.md](RESULTS.md)。
 
 ### 負結果也是結果
 
@@ -165,6 +195,16 @@ python build_lexicon.py /path/to/corpus -o lexicon/mine.txt
 python transcribe_variants.py MediaTek-Research/Breeze-ASR-25 novad --clips clips/
 python eval_asr.py out/ --lexicon lexicon/mine.txt --domain domain.json
 ```
+
+**If you do have a human-checked reference** (for example the public FLEURS set), a third script computes character error rate: `eval_cer.py`. One TSV per system, each line `id<Tab>reference<Tab>hypothesis`; text is converted to Simplified, stripped of punctuation and spaces, and lower-cased before scoring:
+
+```bash
+pip install -r requirements-cer.txt
+python eval_cer.py system_a.tsv system_b.tsv      # overall CER, per-sentence mean/median, head-to-head
+python -m unittest discover -s tests              # unit tests
+```
+
+My own 15 medical clips have no proof-read reference, so **no CER can be computed on them**, and no model's output is used as the answer key.
 
 **Requirements & cost:** Python 3 and `faster-whisper` (`pip install -r requirements.txt`). `transcribe_variants.py` defaults to `--device cuda`; I ran it on an 8 GB NVIDIA card, and `--device cpu` works but is much slower. The models are open source: no API key and no money cost beyond your own electricity and time. You bring a text corpus from your field (for the lexicon) and the audio you want to test.
 
@@ -233,6 +273,24 @@ MediaTek's own benchmarks already showed Breeze-ASR-25 beats Whisper on Taiwanes
 (CSZS-zh-en WER 13.01 vs 29.49). What they could not tell me is whether that carries over
 to **my** domain vocabulary. It does: **+49%** real medical terms, and faster.
 
+### Cohere Transcribe 2: two tests, opposite verdicts (2026-12-16)
+
+![Phone-format result card: Breeze-ASR-25, Cohere Transcribe 2 (2B) and Nano compared on code-switched medical recordings and on FLEURS read news](docs/assets/cohere-transcribe-2.png)
+
+Same RTX 3070 Ti; Cohere in bf16, Breeze via faster-whisper fp16, language `zh`, greedy decoding:
+
+| | Breeze-ASR-25 | Cohere 2B | Cohere Nano |
+|---|---|---|---|
+| English terms captured (15 clips; 9 case / 6 lecture) | **649** (225 / 424) | 550 (165 / 385) | 494 (138 / 356) |
+| Share of English words that are real | 93.7% | 93.9% | 82.7% |
+| FLEURS Mandarin CER, first 100 sentences | 8.80% (308 / 3,500 chars) | **6.14%** (215 / 3,500) | 8.03% (281 / 3,500) |
+| Output script | Traditional | Simplified (convert) | Simplified (convert) |
+
+- **The two tests disagree.** Read news is almost pure Mandarin, where 2B makes the fewest character errors. Code-switched medical speech is judged on whether English terms are written in English, where Breeze captures more. Only 15 of the 100 FLEURS sentences contain English, and on those all three models score about 20% CER.
+- **For my use Breeze-ASR-25 stays.** If your audio is mostly plain Mandarin and a Simplified-to-Traditional step is fine, 2B's FLEURS result is the more relevant one.
+- The FLEURS subset (first 100 sentences, 1,104.84 s, 3,500 reference characters) matches a peer's run; on Apple MLX builds they got 304 (Breeze) and 218 (2B) errors, I got 308 and 215.
+- Silence, re-cut timestamps, speed and VRAM, transliteration spot check, per-clip numbers: [RESULTS.md](RESULTS.md).
+
 Negative results, so you don't repeat them: ensembling both models lost to Breeze alone;
 `hotwords` / `initial_prompt` made **both** models worse (they recycle the prompt into new
 wrong words); turning VAD **off** improved everything (it was eating real speech).
@@ -247,6 +305,8 @@ later overturned. n=1 is not a benchmark.
 - It measures real word-types and hallucination, not terminology accuracy (see "Be honest about what this measures" above).
 - Results come from my own 15 medical lectures and one 8 GB GPU; your audio, accents and hardware may rank the models differently, so rerun it on your own data.
 - The bundled lexicon is PMR (rehabilitation medicine); it is the wrong ruler for other fields.
+- Cohere comparison: `capture` counts real English words, so mishearing one legal English word as another still scores; Breeze's GPU speed was measured on only 2 clips; 2B's VRAM peak was measured with a near-empty desktop (it may exceed 8 GB in daily use, not measured); the transliteration check covers 40 words per direction and I did not replay the audio for each.
+- FLEURS is 100 read sentences and the normalisation is my own, so the numbers are not comparable to vendor-published scores. `eval_cer.py` needs a human reference, which my medical clips do not have.
 
 ## Related
 

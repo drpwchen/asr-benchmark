@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Breeze-ASR-25 vs Cohere Transcribe 2：新聞朗讀 與 中英夾雜醫學錄音</title>
+<meta name="viewport" content="width=1080">
+<!-- Source of cohere-transcribe-2.png: full-page screenshot of this file in a 1080 px-wide viewport (headless Chromium/Edge). -->
+<!-- 這份 HTML 是 cohere-transcribe-2.png 的原始檔：以 1080 px 寬的視窗做整頁截圖。 -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #ffffff; }
+  body {
+    width: 1080px;
+    padding: 56px 54px 54px;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #1d2733;
+    font-size: 30px;
+    line-height: 1.5;
+  }
+  .bar { height: 12px; background: #0e4a6e; margin-bottom: 38px; }
+  h1 { font-size: 45px; line-height: 1.28; color: #0e4a6e; font-weight: 800; letter-spacing: 0; }
+  h1 .nb { white-space: nowrap; }
+  .sub { margin-top: 18px; font-size: 26px; color: #4a5866; line-height: 1.45; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 34px; table-layout: fixed; }
+  th, td { border: 2px solid #c8d1da; padding: 14px 8px; text-align: center; vertical-align: middle; font-size: 29px; line-height: 1.38; }
+  thead th { background: #0e4a6e; color: #fff; font-size: 27px; font-weight: 700; border-color: #0e4a6e; }
+  thead th .nb { white-space: nowrap; }
+  td.k, th.k { text-align: left; font-weight: 700; background: #eef2f6; width: 292px; padding-left: 14px; }
+  tr.sec td { background: #dbe6ef; text-align: left; font-weight: 800; color: #0e4a6e; font-size: 29px; padding: 12px 16px; }
+  .small { display: block; font-size: 24px; font-weight: 400; color: #4a5866; line-height: 1.35; margin-top: 2px; }
+  td.best { border: 5px solid #0e4a6e; background: #eaf2f9; font-weight: 800; }
+  .tag { display: inline-block; margin-top: 4px; padding: 0 12px; border-radius: 999px; background: #0e4a6e; color: #fff; font-size: 23px; font-weight: 700; line-height: 1.5; }
+  .nw { white-space: nowrap; }
+  tr.tight td:not(.k) { font-size: 26px; white-space: nowrap; }
+  .legend { margin-top: 12px; font-size: 24px; color: #4a5866; }
+  .tag.eq { background: #fff; color: #0e4a6e; border: 2px solid #0e4a6e; }
+
+  h2 { margin-top: 42px; font-size: 36px; color: #0e4a6e; border-left: 10px solid #0e4a6e; padding-left: 16px; line-height: 1.2; }
+  .pts { margin-top: 18px; }
+  .pt { background: #f3f6f9; border-radius: 14px; padding: 16px 22px; margin-top: 14px; font-size: 29px; line-height: 1.55; }
+  .pt b { color: #0e4a6e; }
+
+  .box { margin-top: 40px; border: 2px solid #c8d1da; border-radius: 16px; padding: 22px 26px 24px; }
+  .box h2 { margin-top: 0; font-size: 34px; }
+  .box ol { margin: 14px 0 0 38px; }
+  .box li { font-size: 26px; line-height: 1.55; margin-top: 8px; color: #27323e; }
+  .box li b { color: #0e4a6e; }
+
+  .src { margin-top: 30px; padding-top: 18px; border-top: 2px solid #c8d1da; font-size: 25px; color: #4a5866; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+
+<h1>地端語音辨識中文實測：<br><span class="nb">Breeze-ASR-25</span> vs <span class="nb">Cohere Transcribe 2</span></h1>
+<p class="sub">RTX 3070 Ti 8GB（CUDA）｜15 段中英夾雜醫學錄音＋FLEURS 100 句｜2026-12-16</p>
+
+<table>
+  <thead>
+    <tr>
+      <th class="k" style="background:#0e4a6e;color:#fff;">項目</th>
+      <th><span class="nb">Breeze-</span><span class="nb">ASR-25</span></th>
+      <th>Cohere 2B<span class="small" style="color:#dbe6ef;">（Transcribe 2）</span></th>
+      <th>Cohere Nano<span class="small" style="color:#dbe6ef;">（450M）</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="sec"><td colspan="4">測試 A　中英夾雜醫學錄音（15 段、約 2 小時）</td></tr>
+    <tr>
+      <td class="k">英文術語數<span class="small">越多越好<br><span class="nw">括號：病例／演講</span></span></td>
+      <td class="best">649<span class="small">（225／424）</span><span class="tag">較佳</span></td>
+      <td>550<span class="small">（165／385）</span></td>
+      <td>494<span class="small">（138／356）</span></td>
+    </tr>
+    <tr>
+      <td class="k"><span class="nw">英文詞為真字比例</span><span class="small">越高越好</span></td>
+      <td class="best">93.7%<br><span class="tag eq">相當</span></td>
+      <td class="best">93.9%<br><span class="tag eq">相當</span></td>
+      <td>82.7%</td>
+    </tr>
+    <tr class="sec"><td colspan="4">測試 B　FLEURS 新聞朗讀（前 100 句、3,500 字）</td></tr>
+    <tr>
+      <td class="k">整體 CER<span class="small">越低越好</span></td>
+      <td>8.80%<span class="small">（308／3,500 字）</span></td>
+      <td class="best">6.14%<span class="small">（215／3,500 字）</span><span class="tag">較佳</span></td>
+      <td>8.03%<span class="small">（281／3,500 字）</span></td>
+    </tr>
+    <tr class="tight">
+      <td class="k">單句 CER<span class="small">平均／中位數</span></td>
+      <td>7.48%／3.64%</td>
+      <td class="best">4.85%／0.00%</td>
+      <td>6.58%／3.45%</td>
+    </tr>
+    <tr>
+      <td class="k">逐句比較<span class="small">2B 對 Breeze</span></td>
+      <td>較佳 13 句</td>
+      <td class="best">較佳 37 句<span class="small">（同分 50 句）</span></td>
+      <td>—</td>
+    </tr>
+    <tr class="sec"><td colspan="4">速度、顯存與輸出</td></tr>
+    <tr>
+      <td class="k">長錄音速度<span class="small">GPU 分鐘／音訊小時</span></td>
+      <td>4.3＊</td>
+      <td>0.85</td>
+      <td class="best">0.45<br><span class="tag">最快</span></td>
+    </tr>
+    <tr>
+      <td class="k">100 句逐句轉寫<span class="small">未批次，總耗時</span></td>
+      <td>67.5 秒</td>
+      <td>110.4 秒</td>
+      <td class="best">64.2 秒<br><span class="tag">最快</span></td>
+    </tr>
+    <tr>
+      <td class="k">顯存峰值<span class="small">整張卡</span></td>
+      <td>5.2 GB</td>
+      <td>7.3 GB<span class="small">（8 GB 卡）</span></td>
+      <td class="best">4.5 GB<br><span class="tag">最低</span></td>
+    </tr>
+    <tr>
+      <td class="k">輸出字形</td>
+      <td class="best">繁體</td>
+      <td>簡體<span class="small">（需再轉繁）</span></td>
+      <td>簡體<span class="small">（需再轉繁）</span></td>
+    </tr>
+  </tbody>
+</table>
+<p class="legend">粗框＋標籤＝該列較佳或相當；顏色本身不代表優劣。＊見下方限制。</p>
+
+<h2>重點結論</h2>
+<div class="pts">
+  <div class="pt"><b>兩種測試，結論相反。</b>新聞朗讀：Cohere 2B 錯字最少（CER 6.14%，Breeze 8.80%）。中英夾雜的醫學錄音：Breeze 抓到較多英文術語（649 對 550）。</div>
+  <div class="pt"><b>原因在資料長什麼樣。</b>FLEURS 幾乎是純中文，只有 15 句含英文，而且那 15 句三個模型的 CER 都約 20%。醫學錄音的難點是英文術語要寫成英文原字。</div>
+  <div class="pt"><b>要選哪個，看你的錄音。</b>以純中文為主、可接受另做簡轉繁：2B 錯字最少。要保留英文術語、直接輸出繁體：Breeze 較合適。長錄音批次處理時 Cohere 快得多，逐句呼叫則不一定。</div>
+</div>
+
+<div class="box">
+  <h2>測試方法與限制</h2>
+  <ol>
+    <li><b>醫學錄音：</b>15 段 × 8 分鐘（病例討論 9、演講 6）。沒有人工校對的正確稿，所以算不出 CER；改用領域字典檢查「吐出的英文詞是不是真的存在」，不拿任何模型的輸出當答案。</li>
+    <li><b>FLEURS：</b>google/fleurs cmn_hans_cn test 前 100 句，共 1,104.84 秒；語言 zh、貪婪解碼；輸出以 OpenCC 繁轉簡，參考與輸出都去標點與空白、英文轉小寫，jiwer 算 CER；整體 CER＝總錯字數÷參考總字數。</li>
+    <li><b>版本：</b>Cohere 為官方 bf16（未量化），Breeze 為 faster-whisper fp16。與另一份 Apple MLX 版、同做法的結果相差 3–4 字（Breeze 304、2B 218）。</li>
+    <li><b>限制：</b>「英文術語數」算的是合法英文詞，聽錯成另一個真的英文詞也算分。＊Breeze 的 GPU 速度只量 2 段。2B 顯存是桌面低佔用時量的，日常使用可能超過 8 GB（未實測）。音譯抽查 40 個，沒有逐個回放音檔。FLEURS 只有 100 句朗讀，正規化是自訂的，不能直接和廠商公布的數字比。</li>
+  </ol>
+</div>
+
+<p class="src">完整數據、評分腳本與限制：github.com/drpwchen/asr-benchmark（RESULTS.md）<br><span class="nw">模型：MediaTek-Research/Breeze-ASR-25</span><br><span class="nw">CohereLabs/cohere-transcribe-2.0、-nano</span><br><span class="nw">資料：google/fleurs</span></p>
+</body>
+</html>

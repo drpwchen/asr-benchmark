@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.4] - 2026-12-16
+
+Results: Cohere Transcribe 2 trial, plus a CER scorer for sets that have a human reference.
+
+### Added
+- `eval_cer.py` and `tests/test_eval_cer.py`: character error rate against a human reference
+  (Traditional to Simplified, lower-case, punctuation and spaces dropped, micro-averaged;
+  mean / median per sentence and head-to-head per sentence). Hand-computed unit tests for
+  substitution, insertion, deletion, script normalisation and punctuation. `requirements-cer.txt`
+  lists its two dependencies.
+- RESULTS: new section on `cohere-transcribe-2.0` (2B) and `-nano` against `breeze25 / novad_nocond`
+  on the 15 clips (case discussions and lectures separately), a transliteration spot check,
+  silence, re-cut timestamps, speed and VRAM, and a FLEURS `cmn_hans_cn` CER on the first 100
+  test sentences (Breeze 8.80%, 2B 6.14%, Nano 8.03%). Result on the 15 clips: capture 649 vs
+  550 vs 494, so breeze25 stays; on FLEURS 2B is best. The section explains why the two disagree
+  and lists the limits (legal-English-word mishearings still score, Breeze GPU speed from 2
+  clips, 2B VRAM measured on an idle desktop, transliteration check not replayed by ear).
+- `docs/assets/cohere-transcribe-2.png` (+ its HTML source): a 1080 px phone-format result card.
+- README (both languages): result table, the new scorer in the usage section, and limits.
+  No change to the existing scripts.
+
 ## [0.2.3] - 2026-12-14
 
 Results: OpenASR challenger trial, stopped early.
